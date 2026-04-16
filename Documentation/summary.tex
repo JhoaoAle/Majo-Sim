@@ -1,0 +1,327 @@
+\documentclass{article}
+
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumerate}
+\usepackage{microtype}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage[top=1.5cm]{geometry} % Page margins
+
+\title{Grad Project on TQC Simulation using Majorana Zero Modes}
+\author{X}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section{Fusion rules}
+Implemented in file \verb|fusion.py|. It defines the following types of particles:
+
+- Vacuum: 1 (Trivial, such particle is as good as the abscence of a particle, and as such it is called vacuum)
+
+- Fermion:$\psi$
+
+- Non-Abelian-Anyon: $\sigma$
+
+The fusion rules are as follows:
+
+\begin{align*}
+\sigma \times \sigma &= 1 + \psi, \\
+\sigma \times \psi &= \sigma, \\
+\psi \times \psi &= 1, \\
+1 \times x &= x \quad \text{for } x \in \{1, \psi, \sigma\}.
+\end{align*}
+
+\cite{nayak2008non}  Page 5
+
+These rules imply that the theory is \textbf{non-Abelian}, since the fusion of $\sigma \times \sigma$ yields multiple outcomes.
+
+\subsection{Fusion Space and Hilbert Space Structure}
+
+When multiple anyons are present, fusion outcomes are not unique, leading to a degenerate Hilbert space. For example, for four $\sigma$ anyons with total charge fixed to vacuum:
+
+\begin{align*}
+(\sigma \times \sigma) \times (\sigma \times \sigma) \to 1
+\end{align*}
+
+the intermediate fusion channel can be either $1$ or $\psi$. Therefore, the Hilbert space is two-dimensional: $\mathcal{H} \cong \mathbb{C}^2$.
+
+
+This is the basis used in \verb|hilbert_space.py|, where the computational basis corresponds to: $|1\rangle, |\psi\rangle$.
+
+
+\subsection{Implementation Details}
+
+The function \verb|fuse(a, b)| returns all allowed fusion outcomes:
+
+\begin{itemize}
+\item $1 \times x = x$ is implemented as identity behavior.
+\item $\sigma \times \sigma = {1, \psi}$ introduces non-Abelian branching.
+\item $\sigma \times \psi = \sigma$ enforces closure.
+\item $\psi \times \psi = 1$ encodes fermionic parity.
+\end{itemize}
+
+The helper function \verb|is_valid_fusion(a, b, c)| checks whether a given fusion channel $c$ is allowed.
+
+\subsection{Physical Interpretation}
+
+The non-Abelian nature of $\sigma$ anyons implies that exchanging particles (braiding) acts as a unitary transformation on the fusion Hilbert space rather than a simple phase. This property underlies their use in topological quantum computation.
+
+
+\section{F and R matrixes}
+
+To fully specify the Ising anyon model, it is neccesary to define the \textbf{F} (associativity transformations) and \textbf{R-matrices} (braiding transformations). These encode how fusion spaces transform under reassociation and exchange of particles.
+
+\subsection{F-Matrices (Associativity)}
+
+The F-matrix implements a change of basis between different fusion orderings:
+\begin{align*}
+(a \times b) \times c \;\longleftrightarrow\; a \times (b \times c).
+\end{align*}
+
+In the Ising anyon model, the only nontrivial F-matrix arises in the sector:
+\begin{align*}
+\sigma \times \sigma \times \sigma \to \sigma.
+\end{align*}
+
+In this case, the intermediate fusion channels are $\{1, \psi\}$, and the F-matrix is:
+\begin{align*}
+F^{\sigma}_{\sigma\sigma\sigma}
+=
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+1 & 1 \\
+1 & -1
+\end{pmatrix}.
+\end{align*}
+
+This matrix acts on the two-dimensional fusion space spanned by the basis states:
+\begin{align*}
+|1\rangle, \; |\psi\rangle.
+\end{align*}
+
+For all other fusion configurations, the fusion space is one-dimensional, and the F-matrix reduces to $F = (1)$, a trivial scalar.
+
+\subsection{R-Matrices (Braiding)}
+
+The R-matrix describes the effect of exchanging two anyons:
+\begin{align*}
+R^{c}_{ab} : a \times b \to c.
+\end{align*}
+
+For Ising anyons, the only nontrivial braiding occurs for:
+\begin{align*}
+\sigma \times \sigma \to \{1, \psi\}.
+\end{align*}
+
+The corresponding R-matrix elements are:
+\begin{align*}
+R^{1}_{\sigma\sigma} &= e^{-i\pi/8}, \\
+R^{\psi}_{\sigma\sigma} &= e^{3i\pi/8}.
+\end{align*}
+
+These are complex phases, reflecting the nontrivial exchange statistics of the anyons. For all other fusion channels, the braiding is trivial: $R = (1)$.
+
+\cite{pachos2012introduction}
+
+\section{Fusion Hilbert Space for Four Ising Anyons}
+\subsection{Fusion Tree Basis}
+
+A convenient basis for the Hilbert space is defined by a fixed fusion ordering:
+\begin{align*}
+((\sigma_1 \times \sigma_2) \to x)\quad \text{and}\quad ((\sigma_3 \times \sigma_4) \to x),
+\end{align*}
+with the constraint that the total charge is vacuum:
+\begin{align*}
+x \times x \to 1.
+\end{align*}
+
+Since $\sigma \times \sigma = 1 + \psi$, the intermediate fusion channel $x$ can take two values:
+\begin{align*}
+x \in \{1, \psi\}.
+\end{align*}
+
+Therefore, the Hilbert space is:
+\begin{align*}
+\mathcal{H}_{4\sigma}^{(1)} \cong \mathbb{C}^2.
+\end{align*}
+
+This is the computational basis used in the implementation:
+\begin{align*}
+|0\rangle \equiv |1\rangle, \quad |1\rangle \equiv |\psi\rangle.
+\end{align*}
+
+\subsubsection{General Definition of Fusion Hilbert Spaces}
+
+More generally, the Hilbert space of $n$ anyons with fixed total charge $c$ is defined as:
+\begin{align*}
+\mathcal{H}_{a_1 \cdots a_n}^{(c)}
+=
+\bigoplus_{\{x_i\}}
+\mathrm{Hom}\left(a_1 \otimes \cdots \otimes a_n \to c\right),
+\end{align*}
+
+where the basis is given by fusion trees compatible with the fusion rules. Hom means homomorphism, it denotes the space of allowed "intertwiners" (fusion maps), all structure-preserving ways to fuse the anyons into total charge c (vacuum in this specific case).
+
+The dimension is determined by the fusion multiplicities:
+\begin{align*}
+N_{ab}^c \in \{0,1\} \quad \text{for the Ising theory},
+\end{align*}
+and repeated fusion of $\sigma$ anyons produces a degenerate Hilbert space due to:
+\begin{align*}
+\sigma \times \sigma = 1 + \psi.
+\end{align*}
+
+\subsection{State Representation}
+
+A general quantum state in this fusion space is a linear combination:
+\begin{align*}
+|\Psi\rangle = \alpha |1\rangle + \beta |\psi\rangle,
+\end{align*}
+
+with normalization:
+
+\begin{align*}
+|\alpha|^2 + |\beta|^2 = 1.
+\end{align*}
+
+Measurement in the fusion basis projects onto one of the allowed fusion channels. Braiding operations act as unitary transformations constructed from a sequence of F and R moves, implementing base changes and exchanges between adjacent anyons.
+
+This formula is the reason why in \verb|F_R_Matrixes.py| the matrix R is an scalar for both possible cases, instead of creating the diagonal matrix then and there, which is done in \verb|braiding.py|
+
+\section{Braiding Operations}
+
+Braiding describes the exchange of anyons and generates a representation of the braid group on the fusion Hilbert space:
+\begin{align*}
+B_n \longrightarrow U(\mathcal{H}_{n\sigma}^{(c)}).
+\end{align*}
+
+In the Ising anyon model, braiding operations are constructed from the $F$- and $R$-symbols, which encode respectively changes of fusion basis (associativity) and exchange statistics of adjacent anyons \cite{nayak2008nonabelions,kitaev2003fault}.
+
+\subsection{Elementary Braid Generators}
+
+For four $\sigma$ anyons, the braid group is generated by:
+\begin{align*}
+B_1 &: \sigma_1 \leftrightarrow \sigma_2, \\
+B_2 &: \sigma_2 \leftrightarrow \sigma_3, \\
+B_3 &: \sigma_3 \leftrightarrow \sigma_4.
+\end{align*}
+
+These operators act on the fusion Hilbert space
+\begin{align*}
+\mathcal{H}_{4\sigma}^{(1)} \cong \mathbb{C}^2,
+\end{align*}
+with computational basis defined by the intermediate fusion channel
+\begin{align*}
+|1\rangle \equiv |(\sigma\sigma \to 1)\rangle, \quad
+|\psi\rangle \equiv |(\sigma\sigma \to \psi)\rangle.
+\end{align*}
+
+\subsection{Adjacency and the R-matrix}
+
+When two anyons being exchanged are adjacent in the fusion basis, the braiding operation is diagonal in the fusion channel basis and given by the $R$-matrix:
+\begin{align*}
+R^{\sigma\sigma}_1 &= e^{-i\pi/8}, \\
+R^{\sigma\sigma}_\psi &= e^{3i\pi/8}.
+\end{align*}
+
+Thus,
+\begin{align*}
+B_1 =
+\begin{pmatrix}
+e^{-i\pi/8} & 0 \\
+0 & e^{3i\pi/8}
+\end{pmatrix}.
+\end{align*}
+
+A double exchange yields:
+\begin{align*}
+B_1^2 = e^{-i\pi/4}
+\begin{pmatrix}
+1 & 0 \\
+0 & -1
+\end{pmatrix},
+\end{align*}
+which corresponds to a Pauli-$Z$ gate up to a global phase \cite{bonderson2008clifford}.
+
+\subsection{Non-Adjacent Braiding and F-Moves}
+
+When exchanging non-adjacent anyons, one must change the fusion basis using the $F$-move:
+\begin{align*}
+B_2 = F^{-1} R F,
+\end{align*}
+where $F$ implements associativity:
+\begin{align*}
+(\sigma_1 \sigma_2)\sigma_3 \longleftrightarrow \sigma_1(\sigma_2 \sigma_3).
+\end{align*}
+
+For Ising anyons, the only nontrivial $F$-matrix is:
+\begin{align*}
+F^{\sigma}_{\sigma\sigma\sigma}
+=
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+1 & 1 \\
+1 & -1
+\end{pmatrix}.
+\end{align*}
+
+This matrix mixes fusion channels and is responsible for nontrivial quantum gate generation. In particular, it generates a Hadamard-like transformation in the encoded qubit basis.
+
+\subsection{Implementation in Code}
+
+In the numerical implementation:
+
+\begin{itemize}
+\item \verb|R(a,b,c)| returns a phase depending on fusion channel $c$.
+\item \verb|F(a,b,c)| returns either a scalar or the nontrivial $2\times2$ matrix in the $\sigma\sigma\sigma \to \sigma$ sector.
+\item \verb|braiding.py| constructs full braid operators using compositions of $F$ and $R$ moves.
+\end{itemize}
+
+Adjacency corresponds directly to $R$, while non-adjacency is implemented via:
+\begin{align*}
+\text{braid} = F^{-1} R F.
+\end{align*}
+
+This ensures a consistent representation of the braid group on the fusion Hilbert space.
+
+\subsection{Physical Interpretation}
+
+Braiding implements fault-tolerant quantum gates that depend only on the topology of particle trajectories and not on geometric details \cite{kitaev2003fault}. For Ising anyons, braiding generates a representation of the braid group that realizes the Clifford group on encoded qubits \cite{bonderson2008clifford}.
+
+In particular:
+\begin{itemize}
+\item Double braiding implements Pauli-$Z$ (up to global phase),
+\item $F$-moves generate basis changes analogous to the Hadamard gate,
+\item General braids correspond to compositions of these elementary transformations.
+\end{itemize}
+
+Braiding describes the exchange of anyons and is the mechanism by which quantum gates are implemented in topological quantum computation. Mathematically, braiding generates a representation of the braid group on the fusion Hilbert space:
+\begin{align*}
+B_n \longrightarrow U(\mathcal{H}_{n\sigma}^{(c)}).
+\end{align*}
+
+For Ising anyons, braiding operations are constructed from the $F-$ and $R-$matrices, which respectively implement changes of fusion basis and exchanges of adjacent particles.
+
+\subsection{Elementary Braid Generators}
+
+For four $\sigma$ anyons, the braid group is generated by three elementary exchanges:
+\begin{align*}
+B_1 &: \sigma_1 \leftrightarrow \sigma_2, \\
+B_2 &: \sigma_2 \leftrightarrow \sigma_3, \\
+B_3 &: \sigma_3 \leftrightarrow \sigma_4.
+\end{align*}
+
+These operators act on the fusion Hilbert space
+\begin{align*}
+\mathcal{H}_{4\sigma}^{(1)} \cong \mathbb{C}^2,
+\end{align*}
+
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

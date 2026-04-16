@@ -1,11 +1,9 @@
 VACUUM = 0  
-SIGMA = 1   #(Majorana)
-FERMION = 2  #(Fermion)
+SIGMA = 1   # Ising anyon (non-Abelian)
+FERMION = 2  # Majorana-like fermion
 
-
+#List of allowed fusion outcomes for a × b.
 def fuse(a, b):
-    #List of allowed fusion outcomes for a × b.
-    
     if a == VACUUM:
         return [b]
     if b == VACUUM:
@@ -22,9 +20,6 @@ def fuse(a, b):
 
     return []
 
-
+#Checks if c is a valid fustimesion outcome of a × b.
 def is_valid_fusion(a, b, c):
-    """
-    Checks if c is a valid fusion outcome of a × b.
-    """
     return c in fuse(a, b)

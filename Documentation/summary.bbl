@@ -1,0 +1,23 @@
+\begin{thebibliography}{1}
+
+\bibitem{pachos2012introduction}
+Jiannis~K Pachos.
+\newblock {\em Introduction to Topological Quantum Computation}.
+\newblock Cambridge University Press, 2012.
+
+\bibitem{nayak2008nonabelions}
+Chetan Nayak, Steven~H Simon, Ady Stern, Michael Freedman, and Sankar Das~Sarma.
+\newblock Non-abelian anyons and topological quantum computation.
+\newblock {\em Reviews of Modern Physics}, 80:1083--1159, 2008.
+
+\bibitem{kitaev2003fault}
+Alexei Kitaev.
+\newblock Fault-tolerant quantum computation by anyons.
+\newblock {\em Annals of Physics}, 303:2--30, 2003.
+
+\bibitem{bonderson2008clifford}
+Andre Ahlbrecht, Lachezar~S Georgiev, and Reinhard~F Werner.
+\newblock Implementation of clifford gates in the ising-anyon topological quantum computer.
+\newblock {\em arXiv preprint arXiv:0812.2338}, 2008.
+
+\end{thebibliography}
